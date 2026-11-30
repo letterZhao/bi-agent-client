@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "defaultSkill": "bi-query",
+  "skills": [
+    {
+      "name": "bi-query",
+      "dependencies": [],
+      "files": [
+        "SKILL.md",
+        "references/business-dimensions.md",
+        "references/cohort-metrics.md",
+        "references/interfaces.md",
+        "references/project-dimensions.md",
+        "references/report-authorization.md"
+      ]
+    },
+    {
+      "name": "bi-report-templates",
+      "dependencies": [
+        "bi-query"
+      ],
+      "files": [
+        "SKILL.md",
+        "references/report-templates.md"
+      ]
+    },
+    {
+      "name": "bi-ad-analysis",
+      "dependencies": [
+        "bi-query"
+      ],
+      "files": [
+        "SKILL.md",
+        "references/ad-performance-analysis.md"
+      ]
+    },
+    {
+      "name": "bi-error-diagnostics",
+      "dependencies": [
+        "bi-query"
+      ],
+      "files": [
+        "SKILL.md"
+      ]
+    }
+  ]
+}

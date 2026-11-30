@@ -1,14 +1,16 @@
 # 客户端连接与 Skill 安装
 
+1.7.0默认安装四个独立Skill，正文按意图加载；各客户端根目录和安装步骤见[Skill组合指南](skill-composition.md)。Skill发现、显式调用和跨Skill组合分别验收，未取得真实轨迹不计通过。
+
 所有客户端使用管理员通过内部渠道提供的 Streamable HTTP 地址。
 示例 `https://mcp.example.com/mcp` 必须由用户在本地替换；示例不包含可用凭据。
 
 | 客户端 | MCP 模板 | 个人凭据 | Skill |
 | --- | --- | --- | --- |
-| Codex App / CLI | codex.toml.example | BI_ACCESS_TOKEN 进程环境变量 | 用户或项目的 .agents/skills/bi-query |
-| Claude Code | claude.mcp.json.example | 请求头引用 ${BI_ACCESS_TOKEN} | .claude/skills/bi-query |
-| DeepSeek Harness | deepseek-harness.yaml.example | ${credential:BI_ACCESS_TOKEN} 凭据提供方 | .dsh/skills/bi-query 或受支持的共享目录 |
-| WorkBuddy | workbuddy.mcp.json.example | 在个人 MCP 配置中本地填写占位符 | 导入完整 Skill ZIP |
+| Codex App / CLI | codex.toml.example | BI_ACCESS_TOKEN 进程环境变量 | 用户或项目的 .agents/skills 下四个同级目录 |
+| Claude Code | claude.mcp.json.example | 请求头引用 ${BI_ACCESS_TOKEN} | .claude/skills 下四个同级目录 |
+| DeepSeek Harness | deepseek-harness.yaml.example | ${credential:BI_ACCESS_TOKEN} 凭据提供方 | .dsh/skills 下四个同级目录或受支持的共享目录 |
+| WorkBuddy | workbuddy.mcp.json.example | 在个人 MCP 配置中本地填写占位符 | 分别导入四个独立 Skill ZIP |
 
 Codex App 的 Windows 手动安装与环境变量设置见包内 README。
 模板需要合并，不覆盖其他服务。不要把个人配置、登录截图、Cookie 或业务响应上传到发行仓库。

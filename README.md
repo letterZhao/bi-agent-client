@@ -3,21 +3,21 @@
 本仓库仅分发客户端配置、完整 Skill 和安装包，不包含服务端源码、真实业务数据或个人凭据。
 服务地址由管理员通过内部渠道提供，示例 `https://mcp.example.com/mcp` 必须在本地替换。
 
-完整 `bi-query` 包含按需读取的 `references/ad-performance-analysis.md`，可基于已支持报表分析广告效果、回收、订阅质量及系列/素材表现，并以可预览 HTML 展示来源、证据和未验证项。缺少回本目标时可先做相对比较；预算或暂停均为建议，不执行广告平台操作。无需额外安装广告分析 Skill。
+1.7.0默认安装四个独立Skill：`bi-query`（BI默认入口）、`bi-report-templates`、`bi-ad-analysis`、`bi-error-diagnostics`。正文按意图加载，不预读所有模块。每个目录及ZIP单独隔离，安装与依赖见[组合指南](docs/skill-composition.md)。
 
 ## 下载与校验
 
-从本仓库对应版本的 Release 下载三个附件：客户端 TAR、Skill ZIP 和 SHA256SUMS。
+从本仓库对应版本的 Release 下载六个附件：客户端TAR、四个Skill ZIP和SHA256SUMS。
 在 Windows PowerShell 中可执行以下命令。版本号以发布通知为准：
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$version = '1.6.0_test'
+$version = '1.7.0_test'
 $dir = Join-Path $env:USERPROFILE "Downloads\bi-agent-$version"
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 Set-Location $dir
 $base = "https://github.com/letterZhao/bi-agent-client/releases/download/$version"
-foreach ($file in @("bi-agent-client-$version.tar.gz", "bi-query-skill-$version.zip", 'SHA256SUMS')) {
+foreach ($file in @("bi-agent-client-$version.tar.gz", "bi-query-skill-$version.zip", "bi-report-templates-skill-$version.zip", "bi-ad-analysis-skill-$version.zip", "bi-error-diagnostics-skill-$version.zip", 'SHA256SUMS')) {
     Invoke-WebRequest -Uri "$base/$file" -OutFile $file
 }
 foreach ($line in Get-Content .\SHA256SUMS) {
@@ -29,13 +29,13 @@ foreach ($line in Get-Content .\SHA256SUMS) {
 }
 ```
 
-macOS/Linux 用户同样下载三个附件，执行 `shasum -a 256 -c SHA256SUMS` 或
+macOS/Linux 用户同样下载六个附件，执行 `shasum -a 256 -c SHA256SUMS` 或
 `sha256sum -c SHA256SUMS`，通过后解压客户端 TAR。不要执行未经校验的安装脚本。
 
 ## Windows Codex App：无需 CLI
 
-1. 在文件资源管理器中解压 Skill ZIP，把整个 `bi-query` 文件夹复制到
-   `%USERPROFILE%\.agents\skills\`。保留 SKILL.md、全部 references（含 ad-performance-analysis.md）和 release.json。
+1. 在文件资源管理器中分别解压四个 Skill ZIP，把四个同级文件夹复制到
+   `%USERPROFILE%\.agents\skills\`。保留各自SKILL.md、references及release.json。
    已有同名文件夹时先备份到技能扫描目录之外，不直接覆盖个人修改。
 2. 登录管理员提供的 BI 网站，从自己的登录会话取得访问凭据。
    在 Windows“编辑账户的环境变量”中新增用户变量 `BI_ACCESS_TOKEN`，值仅为个人 token，
@@ -65,7 +65,7 @@ WSL 或远程执行环境需要在实际执行 Agent 的环境安装和配置，
 已安装 Git 和 Node.js ≥22.20 的用户，可在项目目录执行：
 
 ```bash
-npx --yes skills@1.9.0 add 'https://github.com/letterZhao/bi-agent-client.git#1.6.0_test' --skill bi-query --agent codex --copy --yes
+npx --yes skills@1.9.0 add 'https://github.com/letterZhao/bi-agent-client.git#1.7.0_test' --skill bi-query --skill bi-report-templates --skill bi-ad-analysis --skill bi-error-diagnostics --agent codex --copy
 ```
 
 Claude Code 改用 `--agent claude-code`。无需 Node.js 的用户直接安装 ZIP。
@@ -75,7 +75,7 @@ Claude Code 的用户级技能目录为 `~/.claude/skills/bi-query`。
 
 配置模板和兼容说明位于 `docs/`。Skill 安装和 MCP 注册是两个独立步骤；
 模板中的示例地址不能直接用于真实查询，个人凭据必须在客户端本地提供。
-WorkBuddy 导入本版本 Skill ZIP；Harness 安装完整技能目录。
+WorkBuddy分别导入四个ZIP；Harness安装四个同级目录。
 
 连接后先查询当前身份的项目候选，再按 Skill 选择报表、时间范围、时区、指标和筛选。
 项目、人员、渠道等值必须来自真实授权候选，不猜测，不删除用户条件绕过权限。
@@ -87,4 +87,4 @@ WorkBuddy 导入本版本 Skill ZIP；Harness 安装完整技能目录。
 二者不同是正常的。版本、工具数量、policyVersion、逐文件哈希和 Release 的 SHA256SUMS
 用于核对安装包。不得用新包覆盖旧 Tag 或旧附件。
 客户端发布不表示远程 MCP 已部署到同一提交，也不替代个人鉴权、四端或业务数据验收。
-卸载只删除该技能和对应 MCP 配置，不会自动撤销个人凭据。
+卸载只删除这四个BI技能和对应 MCP 配置，不会自动撤销个人凭据。

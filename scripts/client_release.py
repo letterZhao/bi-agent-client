@@ -19,7 +19,7 @@ from pathlib import Path
 POLICY_VERSION = "public-client-v1"
 REPOSITORY = "letterZhao/bi-agent-client"
 SKILL = ".agents/skills/bi-query/"
-CLIENT_FILES = (
+LEGACY_CLIENT_FILES = (
     SKILL + "SKILL.md",
     *(
         SKILL + "references/" + name + ".md"
@@ -46,10 +46,9 @@ CLIENT_FILES = (
     "README.md",
 )
 SUPPORT_FILES = ("scripts/client_release.py", ".github/workflows/release.yaml", "release-notes.md")
-TREE_FILES = set(CLIENT_FILES) | set(SUPPORT_FILES) | {"release-input.json"}
 LEGACY_1_1_CLIENT_FILES = tuple(
     name
-    for name in CLIENT_FILES
+    for name in LEGACY_CLIENT_FILES
     if name
     not in {
         SKILL + "references/ad-performance-analysis.md",
@@ -59,12 +58,81 @@ LEGACY_1_1_CLIENT_FILES = tuple(
 )
 LEGACY_1_2_CLIENT_FILES = tuple(
     name
-    for name in CLIENT_FILES
+    for name in LEGACY_CLIENT_FILES
     if name not in {SKILL + "references/project-dimensions.md", SKILL + "references/business-dimensions.md"}
 )
 LEGACY_1_3_CLIENT_FILES = tuple(
-    name for name in CLIENT_FILES if name != SKILL + "references/business-dimensions.md"
+    name for name in LEGACY_CLIENT_FILES if name != SKILL + "references/business-dimensions.md"
 )
+
+
+REGISTRY_PATH = "resources/skill-registry.json"
+
+
+def validate_skill_registry(registry):
+    if not isinstance(registry, dict) or set(registry) != {"schemaVersion", "defaultSkill", "skills"}:
+        raise ValueError("SKILL_REGISTRY_FIELDS")
+    if registry["schemaVersion"] != 1 or registry["defaultSkill"] != "bi-query":
+        raise ValueError("SKILL_REGISTRY_VERSION")
+    skills = registry["skills"]
+    if not isinstance(skills, list) or not skills:
+        raise ValueError("SKILL_REGISTRY_EMPTY")
+    names = set()
+    for skill in skills:
+        if not isinstance(skill, dict) or set(skill) != {"name", "dependencies", "files"}:
+            raise ValueError("SKILL_REGISTRY_ENTRY")
+        name = skill["name"]
+        if not isinstance(name, str) or not re.fullmatch(r"bi-[a-z0-9-]+", name) or name in names:
+            raise ValueError("SKILL_REGISTRY_NAME")
+        names.add(name)
+        for field in ("dependencies", "files"):
+            values = skill[field]
+            if (
+                not isinstance(values, list)
+                or any(not isinstance(v, str) for v in values)
+                or len(set(values)) != len(values)
+            ):
+                raise ValueError("SKILL_REGISTRY_LIST")
+        if "SKILL.md" not in skill["files"]:
+            raise ValueError("SKILL_REGISTRY_ENTRYPOINT")
+        for file in skill["files"]:
+            if not re.fullmatch(r"(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.(?:md|json|yaml)", file):
+                raise ValueError("SKILL_REGISTRY_PATH")
+    if registry["defaultSkill"] not in names:
+        raise ValueError("SKILL_REGISTRY_DEFAULT")
+    by_name = {s["name"]: s for s in skills}
+    active, visited = set(), set()
+
+    def visit(name):
+        if name not in names or name in active:
+            raise ValueError("SKILL_REGISTRY_DEPENDENCY")
+        if name in visited:
+            return
+        active.add(name)
+        for dep in by_name[name]["dependencies"]:
+            visit(dep)
+        active.remove(name)
+        visited.add(name)
+
+    for name in names:
+        visit(name)
+    return registry
+
+
+def skill_paths(registry):
+    return tuple(".agents/skills/" + s["name"] + "/" + f for s in registry["skills"] for f in s["files"])
+
+
+SKILL_REGISTRY = validate_skill_registry(
+    json.loads((Path(__file__).resolve().parents[1] / REGISTRY_PATH).read_bytes())
+)
+CLIENT_FILES = (
+    *skill_paths(SKILL_REGISTRY),
+    REGISTRY_PATH,
+    *(n for n in LEGACY_CLIENT_FILES if not n.startswith(SKILL)),
+    "docs/skill-composition.md",
+)
+TREE_FILES = set(CLIENT_FILES) | set(SUPPORT_FILES) | {"release-input.json"}
 
 
 def digest(data):
@@ -156,7 +224,19 @@ def descriptor(source_commit, version, count, files):
     }
 
 
-def validate_payload(files, metadata, *, expected_files=CLIENT_FILES):
+def validate_payload(files, metadata, *, expected_files=None):
+    if expected_files is None:
+        version = metadata.get("serverVersion", "")
+        if version == "1.1.0":
+            expected_files = LEGACY_1_1_CLIENT_FILES
+        elif version == "1.2.1":
+            expected_files = LEGACY_1_2_CLIENT_FILES
+        elif version in {"1.3.0", "1.3.1", "1.3.2"}:
+            expected_files = LEGACY_1_3_CLIENT_FILES
+        elif re.fullmatch(r"\d+\.\d+\.\d+", version) and tuple(map(int, version.split("."))) < (1, 7, 0):
+            expected_files = LEGACY_CLIENT_FILES
+        else:
+            expected_files = CLIENT_FILES
     allowed = {"sourceCommit", "serverVersion", "expectedToolCount", "audience", "policyVersion", "files"}
     if set(metadata) not in (allowed, allowed | {"supportFiles"}):
         fail("DESCRIPTOR_FIELDS")
@@ -172,6 +252,10 @@ def validate_payload(files, metadata, *, expected_files=CLIENT_FILES):
         fail("POLICY")
     if metadata.get("files") != {name: digest(data) for name, data in sorted(files.items())}:
         fail("UNREVIEWED_CONTENT")
+    if REGISTRY_PATH in files:
+        registry = validate_skill_registry(json.loads(files[REGISTRY_PATH]))
+        if set(skill_paths(registry)) != {n for n in expected_files if n.startswith(".agents/skills/")}:
+            fail("SKILL_FILE_ALLOWLIST")
     for name, data in files.items():
         scan_text(name, data)
 
@@ -225,6 +309,8 @@ def validate_tree(root):
                 fail("HISTORY_ALLOWLIST")
             old_metadata = json.loads(git(root, "show", commit + ":release-input.json"))
             historical_clients = CLIENT_FILES
+            if tuple(map(int, old_metadata["serverVersion"].split("."))) < (1, 7, 0):
+                historical_clients = LEGACY_CLIENT_FILES
             legacy_tree = set(LEGACY_1_1_CLIENT_FILES) | set(SUPPORT_FILES) | {"release-input.json"}
             if old_metadata.get("serverVersion") == "1.1.0" and set(names) == legacy_tree:
                 historical_clients = LEGACY_1_1_CLIENT_FILES
@@ -298,9 +384,28 @@ def build(files, metadata, distribution_commit, tag, output):
     }
     identity.update(distributionCommit=distribution_commit, releaseTag=tag)
     client = dict(files)
-    client["release.json"] = encoded({**identity, "files": metadata["files"]})
-    skill = {name.removeprefix(SKILL): data for name, data in files.items() if name.startswith(SKILL)}
-    skill["release.json"] = encoded({**identity, "files": {n: digest(d) for n, d in sorted(skill.items())}})
+    modern = REGISTRY_PATH in files
+    registry = (
+        validate_skill_registry(json.loads(files[REGISTRY_PATH]))
+        if modern
+        else {"skills": [{"name": "bi-query", "dependencies": []}]}
+    )
+    skills = {}
+    for entry in registry["skills"]:
+        prefix = ".agents/skills/" + entry["name"] + "/"
+        skill = {name.removeprefix(prefix): data for name, data in files.items() if name.startswith(prefix)}
+        skill["release.json"] = encoded(
+            {
+                **identity,
+                **({"skillName": entry["name"], "dependencies": entry["dependencies"]} if modern else {}),
+                "files": {n: digest(d) for n, d in sorted(skill.items())},
+            }
+        )
+        skills[entry["name"]] = skill
+    if modern:
+        for skill_name, skill in skills.items():
+            client[".agents/skills/" + skill_name + "/release.json"] = skill["release.json"]
+    client["release.json"] = encoded({**identity, "files": {n: digest(d) for n, d in sorted(client.items())}})
     tar_data = io.BytesIO()
     with (
         gzip.GzipFile(filename="", mode="wb", fileobj=tar_data, mtime=0) as gz,
@@ -310,23 +415,22 @@ def build(files, metadata, distribution_commit, tag, output):
             info = tarfile.TarInfo("bi-agent-client/" + name)
             info.size, info.mode, info.mtime = len(data), 0o644, 0
             archive.addfile(info, io.BytesIO(data))
-    zip_data = io.BytesIO()
-    with zipfile.ZipFile(zip_data, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        for name, data in sorted(skill.items()):
-            info = zipfile.ZipInfo("bi-query/" + name, date_time=(1980, 1, 1, 0, 0, 0))
-            info.create_system = 3
-            info.external_attr = 0o100644 << 16
-            info.compress_type = zipfile.ZIP_DEFLATED
-            archive.writestr(info, data)
-    artifacts = {
-        f"bi-agent-client-{tag}.tar.gz": tar_data.getvalue(),
-        f"bi-query-skill-{tag}.zip": zip_data.getvalue(),
-    }
+    artifacts = {f"bi-agent-client-{tag}.tar.gz": tar_data.getvalue()}
+    for skill_name, skill in skills.items():
+        zip_data = io.BytesIO()
+        with zipfile.ZipFile(zip_data, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            for name, data in sorted(skill.items()):
+                info = zipfile.ZipInfo(skill_name + "/" + name, date_time=(1980, 1, 1, 0, 0, 0))
+                info.create_system = 3
+                info.external_attr = 0o100644 << 16
+                info.compress_type = zipfile.ZIP_DEFLATED
+                archive.writestr(info, data)
+        artifacts[f"{skill_name}-skill-{tag}.zip"] = zip_data.getvalue()
     artifacts["SHA256SUMS"] = "".join(
         digest(data) + "  " + name + "\n" for name, data in artifacts.items()
     ).encode()
     # Scan every uncompressed member, including manifests; metadata is generated with fixed ownership/time.
-    for name, data in [*client.items(), *skill.items()]:
+    for name, data in [*client.items(), *(item for skill in skills.values() for item in skill.items())]:
         scan_text(name, data)
     target.mkdir(parents=True)
     for name, data in artifacts.items():
