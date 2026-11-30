@@ -5,15 +5,15 @@
     ".agents/skills/bi-ad-analysis/SKILL.md": "9514338f33483651dbccd09e5783a3fa2149d8c824ee87d4e523ff432caeb89a",
     ".agents/skills/bi-ad-analysis/references/ad-performance-analysis.md": "316be907b0d330dbc3c6847ae09959acfbe4f1da3f87c1d07ba64cd1a863af90",
     ".agents/skills/bi-error-diagnostics/SKILL.md": "9436ba307b4fd04c3a134f0bd0523969b8b22b0c3e4664c452bfb66a766a5f4c",
-    ".agents/skills/bi-query/SKILL.md": "79b98e9a2363468b9b20c96c97dbe77b82a1d28a58caa29f1cc1111e1138bdf5",
+    ".agents/skills/bi-query/SKILL.md": "d74eca38006a182348e612fca3b19eabbbed8289caf3ed421e3e4e74eb22feef",
     ".agents/skills/bi-query/references/business-dimensions.md": "34bb1e76146e6cfd56a741a94b57f5afc4fac7d81f9d08e22d26840ca88ba881",
     ".agents/skills/bi-query/references/cohort-metrics.md": "4aaa642588dc7c48b01fcd5eb051a85e2fff548dd14727348b82d33ef96084ed",
     ".agents/skills/bi-query/references/interfaces.md": "b236d5c41a30f1ad9d3942593e3aebc91c9bdc4f9d7eb3fc063912cc7083a5d3",
     ".agents/skills/bi-query/references/project-dimensions.md": "afe13f7a9cdacded9944c7ba71320540885c4e9040e816a27dd4d61bc028149c",
     ".agents/skills/bi-query/references/report-authorization.md": "c6ea99f4e09a8bc9d14b9d2ff63dbf0d011fa5e74be32e9f5bd3b01afac18396",
     ".agents/skills/bi-report-templates/SKILL.md": "a331be2730f8d72c096c342e2055a9ee5fc65506672abe01ff3671e7742c4e90",
-    ".agents/skills/bi-report-templates/references/report-templates.md": "f968c7269bea9b4b67563cce5c2c02a2c305faf43e9cc2206c020182426c52cd",
-    "README.md": "79e7ee4c5e10b689e6488a8509856f572e0379ca3042dcafa24947705e3ec6c9",
+    ".agents/skills/bi-report-templates/references/report-templates.md": "e1f6722de4886139151b0f29aa4e6798ae2cdec1ca33f96660d92f4bd17d1037",
+    "README.md": "046656ce8d50d287d194293d1a76d40a27fe22235c6791373ffa3bee8c2de9a5",
     "docs/claude.mcp.json.example": "76b668e5564bf587f62bbc4cbc196b27d596b6eba3f1c7eb9f60c80c38fee98e",
     "docs/client-compatibility.md": "6498a9a9222279357db48a51b7b037f787f98185aa155a9ae17218e1f7c50c69",
     "docs/codex.toml.example": "a15ccf7b9e5b1e8ddd6dda22064f3e498c44f7bb9ac10dab84048b97df2da1b2",
@@ -23,11 +23,11 @@
     "resources/skill-registry.json": "0012943a8f2e2aac5d96ed01d18189ef22111bc0031d75b68d58a52c01419968"
   },
   "policyVersion": "public-client-v1",
-  "serverVersion": "1.7.0",
-  "sourceCommit": "be11e2399462ef51225c145a9d42a21a495d9b9d",
+  "serverVersion": "1.7.1",
+  "sourceCommit": "5ae90e8e157fac90d4849b98e2a29cb3325c70ca",
   "supportFiles": {
-    ".github/workflows/release.yaml": "ba08eccc3d903d43a2f5cad3e60ab185ee518052ec2ff8e4622a253c957fd56b",
-    "release-notes.md": "fcc590ce6d3c4fa2ef046d972a24f5bc677957bb02dc7d55820fc530f732df88",
+    ".github/workflows/release.yaml": "2b28fbce526faf19ae05cc8736a07ed440e46ca4e054a529d8aaec6b7f8f2d0d",
+    "release-notes.md": "bf4fe164a746e1cab26d791e9d8bf13bd524bba5413645c5f97ca66006fa3eb6",
     "scripts/client_release.py": "01d41ff61cabfaa7736bc7e192569d47aaedb1b49f1d52e41135bb2b8a95d8ec"
   }
 }

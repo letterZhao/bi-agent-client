@@ -35,6 +35,7 @@ IAA 同期表涉及小时／周／月／日（小时口径）或 H-N 截止时�
    IAA/IAP 同期表及 ROI 趋势表的集群指标先看 [同期群指标映射](references/cohort-metrics.md)，再按契约 `cohortMetricGroups` 选择确切的类型与周期；组名本身不代表全部子指标已查询。
    ROI 趋势网页的“全部类型（包含广告及订阅）”对应 `total_roi` 单一类型；D0～D10 选择 11 项 `total_roi_d0` 至 `total_roi_d10`。只有用户要求七类分别查询时才展开为 77 项。
    完整契约过长或被截断时，按单字段读取 `bi://input/{tool_name}/{field_name}`；按确切选择值读取 `bi://cohort/{tool_name}/{selector}`，取得真实 `responsePath`。这些是鉴权资源，不发起业务查询。用户已指定指标时，不能因截断省略 `showColChecked` 改查默认列并报告完成。
+   收入对账表使用 `bi_query_report`：分组选择值保留 `statDate`（日期）、`appCode`（项目代号），服务按契约 `groupFieldMapping` 转换成上游 `stat_date`、`app_code`；兼容已登记的下划线写法。不要把映射用于排序、指标、筛选或返回字段，不传内部 `dt`、`bill_month`。月粒度使用 `timeGranularity=month`、`beginTime/endTime=YYYY-MM`，日粒度使用完整日期；SQL 列不存在等内层业务失败不能解释为空数据。
 5. 缺少用户必须确定的日期、时区或指标时先追问；需要分析时由 `bi-ad-analysis` 处理分析目标。通过 `bi_get_avail_project` 获取真实项目候选；国家/地区用 `bi_get_country_list` 返回的 `country`，投放/买量渠道用 `bi_get_channel_list` 返回的 `label`（不是 `value`），分别用于 `countryCodeList` 和 `networkNameList`。投放渠道与变现渠道 `adNetworkNameList` 不同。国家工具可选 `country` 为模糊搜索词，搜索结果不能证明未返回值不存在；服务端校验始终读取完整候选。候选字典存在只证明参数合法，不证明业务数据权限。其他候选来自对应维度工具。不得猜测、拼造或替换查询参数。服务端会重新校验权限，不把之前聊天中的候选当作长期授权。
    用户标签分析和 IAP 报表用 `subTimeZone` 选择实际数据分区：`8` 为北京时间，`0` 为 UTC（网页标注“账户时区”）；省略时 默认 `0`。不能仅传 `timeZone: Asia/Shanghai` 就声称查询了北京时间分区；未确定时区时先追问。
    IAP 同期表或用户标签分析涉及自定义标签、用户标签、商品 ID 时，先读 [项目关联候选](references/project-dimensions.md)：明确非空 `appList` 后获取对应真实候选，再选择动态维度或筛选；未选择项目先追问，空集合不虚构，项目切换重新校验继承条件。

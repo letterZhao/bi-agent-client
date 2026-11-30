@@ -20,6 +20,8 @@
 
 相对日期基准在 `calendarTimeZone=Asia/Shanghai`、`resolvedAt`，数据时区以各报表 `parameters` 的实际字段（例如 `subTimeZone`、`oriTimeZone`、`timeZone`）为准。二者不能混淆。财务月使用 BI 财务月候选，不推算苹果账期。
 
+收入对账模板与普通查询共用契约 `groupFieldMapping`：用户仍选择 `statDate`、`appCode`，实际 `parameters.groupList` 为 `stat_date,app_code`；`selectedDimensions` 和业务返回字段保留原名。不要自行传入派生 `groupList`，也不要把分组映射套到排序、指标或筛选。模板主排序沿用既有转换，服务补全完整分组键保证分页稳定。日期到 `dt`／`bill_month` 的物理列转换由 BI 完成，不接收这些内部列名。
+
 合格率总览后台固定按项目、平台、渠道、优化师分组，以后台当前日期计算近 3/7 日指标；模板日期作用于明细，不能把总览描述成任意指定历史期间。总览页码、页大小、排序与明细独立。
 
 总览当前可展示的维度只有 `pitcher`、`app`、`networkName`；平台是后台内部聚合键，
